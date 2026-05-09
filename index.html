@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini BasketBros Clone</title>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #222; font-family: Arial; }
+        canvas { background: #87CEEB; border: 4px solid #fff; }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+
+        let player = { x: 100, y: 300, w: 40, h: 60, dy: 0, score: 0, jumping: false };
+        let ball = { x: 120, y: 280, r: 10, dx: 0, dy: 0, active: false };
+        let hoop = { x: 700, y: 150, w: 50, h: 5 };
+        const gravity = 0.5;
+
+        function update() {
+            // Player Movement
+            if (keys['w'] && !player.jumping) { player.dy = -12; player.jumping = true; }
+            if (keys['a']) player.x -= 5;
+            if (keys['d']) player.x += 5;
+
+            player.dy += gravity;
+            player.y += player.dy;
+            if (player.y > 300) { player.y = 300; player.dy = 0; player.jumping = false; }
+
+            // Ball Physics
+            if (ball.active) {
+                ball.dy += gravity;
+                ball.x += ball.dx;
+                ball.y += ball.dy;
+
+                // Check Hoop Collision (Score)
+                if (ball.x > hoop.x && ball.x < hoop.x + hoop.w && ball.y > hoop.y && ball.y < hoop.y + 20) {
+                    player.score++;
+                    resetBall();
+                }
+
+                if (ball.y > 400) resetBall();
+            } else {
+                ball.x = player.x + 20;
+                ball.y = player.y + 10;
+                if (keys[' ']) { // Space to shoot
+                    ball.active = true;
+                    ball.dx = 8;
+                    ball.dy = -10;
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw Ground
+            ctx.fillStyle = '#555'; ctx.fillRect(0, 360, 800, 40);
+            // Draw Hoop
+            ctx.fillStyle = 'red'; ctx.fillRect(hoop.x, hoop.y, hoop.w, hoop.h);
+            // Draw Player
+            ctx.fillStyle = 'blue'; ctx.fillRect(player.x, player.y, player.w, player.h);
+            // Draw Ball
+            ctx.fillStyle = 'orange'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+            // Score
+            ctx.fillStyle = 'white'; ctx.fillText("Score: " + player.score, 20, 30);
+        }
+
+        function resetBall() { ball.active = false; ball.dx = 0; ball.dy = 0; }
+        const keys = {};
+        window.addEventListener('keydown', e => keys[e.key] = true);
+        window.addEventListener('keyup', e => keys[e.key] = false);
+
+        function loop() { update(); draw(); requestAnimationFrame(loop); }
+        loop();
+    </script>
+</body>
+</html>
